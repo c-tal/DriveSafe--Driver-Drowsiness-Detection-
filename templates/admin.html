@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}DriveSafe - Admin Panel{% endblock %}
+
+{% block head %}
+<style>
+    .admin-header {
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    .admin-header h1 {
+        font-size: 2.5rem;
+        background: linear-gradient(135deg, #ff007f 0%, #7928ca 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin: 0;
+    }
+    .admin-panel {
+        background: rgba(13, 13, 18, 0.7);
+        backdrop-filter: blur(25px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        padding: 30px;
+        margin-bottom: 40px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .admin-panel h2 {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding-bottom: 15px;
+        margin-bottom: 20px;
+        font-size: 1.5rem;
+    }
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .data-table th, .data-table td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .data-table th {
+        color: rgba(255,255,255,0.5);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 1px;
+    }
+    .data-table tr:hover td {
+        background: rgba(255,255,255,0.02);
+    }
+    .badge {
+        padding: 5px 10px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 800;
+    }
+    .badge-admin { background: rgba(255, 0, 127, 0.2); color: #ff007f; border: 1px solid rgba(255, 0, 127, 0.5); }
+    .badge-user { background: rgba(0, 210, 255, 0.2); color: #00d2ff; border: 1px solid rgba(0, 210, 255, 0.5); }
+    .status-Drowsy { color: #ff1744; font-weight: bold; }
+    .status-Distracted { color: #ff9100; font-weight: bold; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <i class="fa-solid fa-crown" style="font-size: 2.5rem; color: #ff007f;"></i>
+    <h1>Admin Control Panel</h1>
+</div>
+
+<div class="admin-panel">
+    <h2><i class="fa-solid fa-users"></i> Registered Users</h2>
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Alerts Triggered</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td style="font-weight: 600;">{{ user.username }}</td>
+                    <td>
+                        {% if user.is_admin %}
+                            <span class="badge badge-admin">Admin</span>
+                        {% else %}
+                            <span class="badge badge-user">User</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ user.records|length }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="admin-panel">
+    <h2><i class="fa-solid fa-triangle-exclamation"></i> Global Alert Records</h2>
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Record ID</th>
+                    <th>User</th>
+                    <th>Status</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ record.id }}</td>
+                    <td><i class="fa-solid fa-user" style="color: rgba(255,255,255,0.3); margin-right: 5px;"></i> {{ record.user.username }}</td>
+                    <td class="status-{{ record.status }}">{{ record.status }}</td>
+                    <td>{{ record.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,308 @@
+{% extends "base.html" %}
+
+{% block title %}DriveSafe - Home{% endblock %}
+
+{% block head %}
+<style>
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 30px;
+        margin-top: 30px;
+    }
+    .panel {
+        background: rgba(13, 13, 18, 0.7);
+        backdrop-filter: blur(25px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        padding: 30px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        padding-bottom: 15px;
+    }
+    .panel-header h2 {
+        margin: 0;
+        font-size: 1.6rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #ffffff 0%, #a0a0a0 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .hero-section {
+        grid-column: 1 / -1;
+        background-image: linear-gradient(to right, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.4)), url('{{ url_for('static', filename='img/hero_banner.png') }}');
+        background-size: cover;
+        background-position: center;
+        border: 1px solid rgba(0, 210, 255, 0.2);
+        text-align: left;
+        padding: 60px 40px;
+        border-radius: 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        position: relative;
+        overflow: hidden;
+    }
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: radial-gradient(circle at top right, rgba(0, 210, 255, 0.15), transparent 50%);
+        pointer-events: none;
+    }
+    .hero-section h1 {
+        font-size: 3.5rem;
+        margin-bottom: 10px;
+        font-weight: 800;
+        letter-spacing: -1px;
+        background: linear-gradient(135deg, #fff 0%, #00d2ff 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        z-index: 1;
+    }
+    .hero-section p {
+        font-size: 1.2rem;
+        color: rgba(255,255,255,0.8);
+        max-width: 600px;
+        line-height: 1.6;
+        z-index: 1;
+        margin-bottom: 30px;
+    }
+    .btn-large {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+        color: white;
+        padding: 16px 45px;
+        font-size: 1.2rem;
+        font-weight: 800;
+        border-radius: 30px;
+        text-decoration: none;
+        transition: transform 0.3s, box-shadow 0.3s;
+        z-index: 1;
+    }
+    .btn-large:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 210, 255, 0.6);
+        color: white;
+    }
+    
+    .record-list, .info-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    .record-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.03);
+        margin-bottom: 12px;
+        align-items: center;
+        border: 1px solid rgba(255,255,255,0.02);
+        transition: background 0.3s;
+    }
+    .record-item:hover {
+        background: rgba(255, 255, 255, 0.08);
+    }
+    .status-badge {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    .status-Drowsy { background: rgba(255, 23, 68, 0.15); color: #ff1744; border: 1px solid rgba(255, 23, 68, 0.5); }
+    .status-Distracted { background: rgba(255, 145, 0, 0.15); color: #ff9100; border: 1px solid rgba(255, 145, 0, 0.5); }
+    
+    .info-item {
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-left: 4px solid #00d2ff;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    .info-meta {
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.5);
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .info-meta strong {
+        color: #fff;
+    }
+    .info-content {
+        line-height: 1.7;
+        font-size: 1.05rem;
+        color: rgba(255,255,255,0.9);
+    }
+    
+    .add-form textarea {
+        width: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: white;
+        padding: 18px;
+        border-radius: 16px;
+        min-height: 120px;
+        font-family: inherit;
+        font-size: 1rem;
+        margin-bottom: 15px;
+        resize: vertical;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .add-form textarea:focus {
+        outline: none;
+        border-color: #00d2ff;
+        box-shadow: 0 0 15px rgba(0, 210, 255, 0.2);
+    }
+    .btn-submit {
+        background: rgba(255, 255, 255, 0.05);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 12px 25px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .btn-submit:hover {
+        background: #00d2ff;
+        border-color: #00d2ff;
+        color: #000;
+        transform: translateY(-2px);
+    }
+    
+    @media (max-width: 768px) {
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+        .hero-section h1 {
+            font-size: 2.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="panel hero-section">
+    <h1>DriveSafe</h1>
+    <p>An AI-powered monitoring system that helps keep you safe on the road. It runs in the background to detect drowsiness and distraction, giving you instant alerts when you need them most.</p>
+    {% if current_user.is_authenticated %}
+        <a href="{{ url_for('monitor') }}" class="btn-large"><i class="fa-solid fa-power-off"></i> Launch Monitor</a>
+    {% else %}
+        <a href="{{ url_for('login') }}" class="btn-large"><i class="fa-solid fa-right-to-bracket"></i> Login to Access</a>
+    {% endif %}
+</div>
+
+<div class="dashboard-grid">
+    <div class="panel">
+        <div class="panel-header">
+            <h2><i class="fa-solid fa-book-open" style="color: #00d2ff;"></i> Driving Analytics & Notes</h2>
+        </div>
+        
+        {% if current_user.is_authenticated %}
+        <form class="add-form" action="{{ url_for('add_note') }}" method="POST" style="margin-bottom: 40px;">
+            <textarea name="content" placeholder="Write logs, personal notes, travel routes, reminders, etc." required></textarea>
+            <button type="submit" class="btn-submit"><i class="fa-solid fa-paper-plane"></i> Save Note</button>
+        </form>
+        {% else %}
+        <div style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 16px; margin-bottom: 30px; text-align: center; border: 1px dashed rgba(255,255,255,0.1);">
+            <p style="color: rgba(255,255,255,0.6);">Please log in to add driving logs or personal notes.</p>
+        </div>
+        {% endif %}
+
+        <div class="info-list">
+            {% if notes %}
+                {% for note in notes %}
+                <div class="info-item">
+                    <div class="info-meta" style="justify-content: space-between;">
+                        <div>
+                            <strong><i class="fa-solid fa-user-astronaut"></i> {{ note.author }}</strong> 
+                            <span style="color: rgba(255,255,255,0.3);">|</span> 
+                            <i class="fa-regular fa-clock"></i> {{ note.timestamp.strftime('%B %d, %Y - %H:%M') }}
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button onclick="document.getElementById('edit-note-{{ note.id }}').style.display='block'; document.getElementById('view-note-{{ note.id }}').style.display='none';" style="background: none; border: none; color: #00d2ff; cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#00d2ff'"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <form action="{{ url_for('delete_note', note_id=note.id) }}" method="POST" style="margin:0;">
+                                <button type="submit" style="background: none; border: none; color: #ff1744; cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#ff1744'" onclick="return confirm('Are you sure you want to delete this note?');"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                    <div id="view-note-{{ note.id }}" class="info-content">
+                        {{ note.content }}
+                    </div>
+                    <div id="edit-note-{{ note.id }}" style="display: none; margin-top: 10px;">
+                        <form action="{{ url_for('update_note', note_id=note.id) }}" method="POST">
+                            <textarea name="content" style="width: 100%; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.1); color: white; padding: 15px; border-radius: 12px; min-height: 80px; margin-bottom: 10px; font-family: inherit; font-size: 1rem;">{{ note.content }}</textarea>
+                            <div style="display: flex; gap: 10px;">
+                                <button type="submit" class="btn-submit" style="padding: 8px 15px; font-size: 0.9rem;">Save</button>
+                                <button type="button" class="btn-submit" style="padding: 8px 15px; font-size: 0.9rem; background: transparent; border-color: rgba(255,255,255,0.2);" onclick="document.getElementById('edit-note-{{ note.id }}').style.display='none'; document.getElementById('view-note-{{ note.id }}').style.display='block';">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="text-align: center; padding: 40px 0;">
+                    <i class="fa-solid fa-clipboard" style="font-size: 3rem; color: rgba(255,255,255,0.1); margin-bottom: 15px;"></i>
+                    <p style="color: rgba(255,255,255,0.5);">No notes available yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="panel">
+        <div class="panel-header">
+            <h2><i class="fa-solid fa-chart-line" style="color: #ff1744;"></i> Your Recent Alerts</h2>
+        </div>
+        
+        {% if current_user.is_authenticated %}
+            {% if records %}
+                <ul class="record-list">
+                    {% for record in records %}
+                    <li class="record-item">
+                        <div>
+                            <div style="font-weight: 600; font-size: 0.95rem; margin-bottom: 4px;">{{ record.timestamp.strftime('%b %d, %H:%M:%S') }}</div>
+                        </div>
+                        <span class="status-badge status-{{ record.status }}">{{ record.status }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div style="text-align: center; padding: 40px 0;">
+                    <div style="background: rgba(0, 230, 118, 0.1); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fa-solid fa-shield-check" style="font-size: 2.5rem; color: #00e676;"></i>
+                    </div>
+                    <h3 style="margin-bottom: 8px;">Perfect Driving!</h3>
+                    <p style="color: rgba(255,255,255,0.5);">No alerts recorded yet.</p>
+                </div>
+            {% endif %}
+        {% else %}
+            <div style="text-align: center; padding: 50px 0;">
+                <i class="fa-solid fa-lock" style="font-size: 2.5rem; color: rgba(255,255,255,0.1); margin-bottom: 15px;"></i>
+                <p style="color: rgba(255,255,255,0.5);">Log in to view your alert history.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
